@@ -1,13 +1,14 @@
 import React, { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
 import { PayPalButtons, PayPalScriptProvider } from "@paypal/react-paypal-js";
 import api from "../api";
+import { getServiceDetails } from "../redux/actions/serviceActions";
 
 export default function DetailScreen() {
   const { id } = useParams();
-  const [service, setService] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const dispatch = useDispatch();
+  const { serviceDetails: service, loading, error } = useSelector((state) => state.serviceList);
   const [paypalClientId, setPaypalClientId] = useState("");
   const [showCheckout, setShowCheckout] = useState(false);
   const [paymentError, setPaymentError] = useState("");
@@ -15,24 +16,16 @@ export default function DetailScreen() {
   useEffect(() => {
     async function fetchService() {
       try {
-        setLoading(true);
-        setError("");
-        const [serviceResponse, configResponse] = await Promise.all([
-          api.get(`/services/${id}/`),
-          api.get("/payments/config/")
-        ]);
-        const { data } = serviceResponse;
-        setService(data);
+        dispatch(getServiceDetails(id));
+        const configResponse = await api.get("/orders/paypal-config/");
         setPaypalClientId(configResponse.data.clientId || "");
       } catch (_error) {
-        setError("Failed to load service details.");
-      } finally {
-        setLoading(false);
+        // Displayed by existing fallback below.
       }
     }
 
     fetchService();
-  }, [id]);
+  }, [dispatch, id]);
 
   if (loading) return <p>Loading service details...</p>;
   if (error) return <p>{error}</p>;
@@ -86,15 +79,23 @@ export default function DetailScreen() {
         <div className="section">
           <PayPalScriptProvider options={{ clientId: paypalClientId, currency: "USD" }}>
             <PayPalButtons
-              createOrder={async () => {
-                const { data } = await api.post("/payments/create-order/", {
-                  service_id: service.id
+              createOrder={(_data, actions) => {
+                return actions.order.create({
+                  purchase_units: [
+                    {
+                      amount: {
+                        value: Number(service.price).toFixed(2),
+                        currency_code: "USD"
+                      },
+                      description: service.service_name
+                    }
+                  ]
                 });
-                return data.orderID;
               }}
               onApprove={async (data) => {
-                await api.post("/payments/capture-order/", {
-                  paypal_order_id: data.orderID
+                await api.post("/orders/create/", {
+                  service_id: service.id,
+                  paypal_transaction_id: data.orderID || "SIMULATED-TXN"
                 });
                 window.alert("Payment completed successfully.");
                 setShowCheckout(false);

@@ -31,9 +31,9 @@ function getApiErrorMessage(error, fallbackMessage) {
 export const login = (email, password) => async (dispatch) => {
   dispatch({ type: AUTH_LOGIN_REQUEST });
   try {
-    const { data } = await api.post("/auth/login/", { email, password });
-    localStorage.setItem("accessToken", data.tokens.access);
-    localStorage.setItem("refreshToken", data.tokens.refresh);
+    const { data } = await api.post("/users/login/", { email, password });
+    localStorage.setItem("accessToken", data.access);
+    localStorage.setItem("refreshToken", data.refresh);
     dispatch({ type: AUTH_LOGIN_SUCCESS, payload: data.user });
   } catch (error) {
     dispatch({
@@ -46,8 +46,8 @@ export const login = (email, password) => async (dispatch) => {
 export const register = (payload) => async (dispatch) => {
   dispatch({ type: AUTH_LOGIN_REQUEST });
   try {
-    await api.post("/auth/register/", payload);
-    await dispatch(login(payload.email, payload.password));
+    await api.post("/users/register/", payload);
+    dispatch({ type: AUTH_LOGIN_SUCCESS, payload: null });
   } catch (error) {
     dispatch({
       type: AUTH_LOGIN_FAIL,
@@ -61,7 +61,7 @@ export const loadMe = () => async (dispatch) => {
   if (!accessToken) return;
 
   try {
-    const { data } = await api.get("/auth/me/");
+    const { data } = await api.get("/users/profile/");
     dispatch({ type: AUTH_ME_SUCCESS, payload: data });
   } catch (_error) {
     localStorage.removeItem("accessToken");

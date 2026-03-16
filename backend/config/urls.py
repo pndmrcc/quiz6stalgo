@@ -16,19 +16,64 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import include, path
-from django.http import JsonResponse
+from django.shortcuts import redirect
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.permissions import AllowAny
+from rest_framework.response import Response
 
 
 def root_view(request):
-    return JsonResponse(
+    return redirect("/api/v1/")
+
+
+@api_view(["GET"])
+@permission_classes([AllowAny])
+def get_routes(request):
+    return Response(
         {
-            "message": "Tire & Alignment Services API is running.",
-            "docs_hint": "Use /api/ endpoints from the frontend.",
+            "title": "Get Routes",
+            "GET": [
+                "/api/v1/",
+                "/api/v1/users/profile/",
+                "/api/v1/users/admin/users/",
+                "/api/v1/applications/mine/",
+                "/api/v1/applications/admin/list/",
+                "/api/v1/services/list/",
+                "/api/v1/services/<pk>/",
+                "/api/v1/services/manage/",
+                "/api/v1/services/manage/<pk>/",
+                "/api/v1/orders/history/",
+                "/api/v1/orders/paypal-config/",
+            ],
+            "POST": [
+                "/api/v1/users/login/",
+                "/api/v1/users/register/",
+                "/api/v1/users/refresh/",
+                "/api/v1/applications/apply/",
+                "/api/v1/applications/admin/<pk>/review/",
+                "/api/v1/services/manage/",
+                "/api/v1/orders/create/",
+                "/api/v1/chat/ask/",
+            ],
+            "PUT/PATCH": [
+                "/api/v1/users/profile/",
+                "/api/v1/users/admin/users/<pk>/",
+                "/api/v1/services/manage/<pk>/",
+            ],
+            "DELETE": [
+                "/api/v1/users/admin/users/<pk>/",
+                "/api/v1/services/manage/<pk>/",
+            ],
         }
     )
 
 urlpatterns = [
     path('', root_view),
     path('admin/', admin.site.urls),
-    path('api/', include('api.urls')),
+    path('api/v1/', get_routes, name='get-routes'),
+    path('api/v1/users/', include('users.urls')),
+    path('api/v1/applications/', include('applications.urls')),
+    path('api/v1/services/', include('services.urls')),
+    path('api/v1/orders/', include('orders.urls')),
+    path('api/v1/chat/', include('chat.urls')),
 ]

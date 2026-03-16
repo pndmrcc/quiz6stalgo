@@ -47,17 +47,7 @@ export default function SignUp() {
     event.preventDefault();
     setError("");
 
-    const requiredFields = [
-      "email",
-      "username",
-      "phone_number",
-      "first_name",
-      "last_name",
-      "location",
-      "gender",
-      "password",
-      "confirm_password"
-    ];
+    const requiredFields = ["email", "username", "password", "confirm_password"];
 
     for (const field of requiredFields) {
       if (!String(form[field] || "").trim()) {
@@ -73,7 +63,7 @@ export default function SignUp() {
 
     try {
       setLoading(true);
-      await api.post("/auth/register/", {
+      await api.post("/users/register/", {
         email: form.email,
         username: form.username,
         phone_number: form.phone_number,
@@ -98,24 +88,17 @@ export default function SignUp() {
       <form className="form" onSubmit={submitHandler}>
         <input name="email" type="email" placeholder="Email" value={form.email} onChange={handleChange} required />
         <input name="username" placeholder="Username" value={form.username} onChange={handleChange} required />
-        <input
-          name="phone_number"
-          placeholder="Phone number"
-          value={form.phone_number}
-          onChange={handleChange}
-          required
-        />
+        <input name="phone_number" placeholder="Phone number (optional)" value={form.phone_number} onChange={handleChange} />
         <input
           name="first_name"
-          placeholder="First name"
+          placeholder="First name (optional)"
           value={form.first_name}
           onChange={handleChange}
-          required
         />
-        <input name="last_name" placeholder="Last name" value={form.last_name} onChange={handleChange} required />
-        <input name="location" placeholder="Location" value={form.location} onChange={handleChange} required />
-        <select name="gender" value={form.gender} onChange={handleChange} required>
-          <option value="">Select gender</option>
+        <input name="last_name" placeholder="Last name (optional)" value={form.last_name} onChange={handleChange} />
+        <input name="location" placeholder="Location (optional)" value={form.location} onChange={handleChange} />
+        <select name="gender" value={form.gender} onChange={handleChange}>
+          <option value="">Select gender (optional)</option>
           <option value="Male">Male</option>
           <option value="Female">Female</option>
           <option value="Other">Other</option>
