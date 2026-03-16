@@ -38,11 +38,22 @@ class LoginView(APIView):
 	permission_classes = [permissions.AllowAny]
 
 	def post(self, request):
+		email = request.data.get("email")
 		username = request.data.get("username")
 		password = request.data.get("password")
 
-		if not username or not password:
-			return Response({"detail": "username and password are required."}, status=status.HTTP_400_BAD_REQUEST)
+		if not password or (not email and not username):
+			return Response({"detail": "email/username and password are required."}, status=status.HTTP_400_BAD_REQUEST)
+
+		if email and not username:
+			try:
+				user_for_email = User.objects.get(email=email)
+				username = user_for_email.username
+			except User.DoesNotExist:
+				username = None
+
+		if not username:
+			return Response({"detail": "Invalid credentials."}, status=status.HTTP_401_UNAUTHORIZED)
 
 		user = authenticate(username=username, password=password)
 		if not user:
