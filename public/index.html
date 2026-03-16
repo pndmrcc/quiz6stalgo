@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tire & Alignment Services Platform</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <h1>Tire & Alignment Services Platform</h1>
+      <div id="authStatus">Not logged in</div>
+    </header>
+
+    <main class="layout">
+      <section class="panel">
+        <h2>Services</h2>
+        <p class="hint">Browse available tire and wheel alignment services.</p>
+        <div id="servicesList" class="cards"></div>
+      </section>
+
+      <section class="panel">
+        <h2>Authentication</h2>
+        <div class="split">
+          <form id="registerForm" class="form">
+            <h3>Register</h3>
+            <input name="name" placeholder="Full name" required />
+            <input name="email" type="email" placeholder="Email" required />
+            <input name="password" type="password" placeholder="Password" required />
+            <button type="submit">Create Account</button>
+          </form>
+
+          <form id="loginForm" class="form">
+            <h3>Login</h3>
+            <input name="email" type="email" placeholder="Email" required />
+            <input name="password" type="password" placeholder="Password" required />
+            <button type="submit">Login</button>
+          </form>
+        </div>
+        <button id="logoutBtn" class="secondary">Logout</button>
+      </section>
+
+      <section id="userActions" class="panel hidden">
+        <h2>User Actions</h2>
+        <p class="hint">Users can apply to become sellers. Admin must approve.</p>
+        <form id="sellerApplicationForm" class="form">
+          <textarea name="motivation" placeholder="Why do you want to become a seller?"></textarea>
+          <button type="submit">Apply as Seller</button>
+        </form>
+        <div id="myApplications"></div>
+      </section>
+
+      <section id="sellerPanel" class="panel hidden">
+        <h2>Seller Panel</h2>
+        <form id="createServiceForm" class="form">
+          <input name="title" placeholder="Service title" required />
+          <textarea name="description" placeholder="Service description" required></textarea>
+          <input name="category" placeholder="Category (Tire/Alignment)" required />
+          <input name="price" type="number" step="0.01" min="1" placeholder="Price (USD)" required />
+          <button type="submit">Create Service</button>
+        </form>
+        <div id="myServices"></div>
+      </section>
+
+      <section id="adminPanel" class="panel hidden">
+        <h2>Admin Panel</h2>
+        <div class="split single-mobile">
+          <div>
+            <h3>Pending Seller Applications</h3>
+            <div id="pendingApplications"></div>
+          </div>
+          <div>
+            <h3>Users</h3>
+            <div id="usersList"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <section id="checkoutPanel" class="checkout hidden">
+      <div class="checkout-card">
+        <h3 id="checkoutTitle">Pay for Service</h3>
+        <p id="checkoutPrice"></p>
+        <div id="paypalButtons"></div>
+        <button id="closeCheckout" class="secondary">Close</button>
+      </div>
+    </section>
+
+    <script src="/app.js"></script>
+  </body>
+</html>
