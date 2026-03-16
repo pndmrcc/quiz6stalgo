@@ -4,7 +4,7 @@ import { useDispatch, useSelector } from "react-redux";
 import HomeScreen from "./components/HomeScreen";
 import DetailScreen from "./components/DetailScreen";
 import SignIn from "./components/SignIn";
-import RegisterPage from "./components/RegisterPage";
+import SignUp from "./components/SignUp";
 import DashboardPage from "./components/DashboardPage";
 import { loadMe, logout } from "./redux/actions/authActions";
 
@@ -29,7 +29,7 @@ export default function App() {
         <div className="links">
           <Link to="/">Services</Link>
           {!user && <Link to="/signin">Login</Link>}
-          {!user && <Link to="/register">Register</Link>}
+          {!user && <Link to="/signup">Register</Link>}
           {user && <Link to="/dashboard">Dashboard</Link>}
           {user && (
             <button type="button" className="link-button" onClick={() => dispatch(logout())}>
@@ -45,7 +45,8 @@ export default function App() {
           <Route path="/services/:id" element={<DetailScreen />} />
           <Route path="/signin" element={<SignIn />} />
           <Route path="/login" element={<Navigate to="/signin" replace />} />
-          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/signup" element={<SignUp />} />
+          <Route path="/register" element={<Navigate to="/signup" replace />} />
           <Route
             path="/dashboard"
             element={

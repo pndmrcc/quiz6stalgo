@@ -14,6 +14,9 @@ class User(AbstractUser):
 	]
 
 	role = models.CharField(max_length=20, choices=ROLE_CHOICES, default=ROLE_USER)
+	phone_number = models.CharField(max_length=30, blank=True, default="")
+	location = models.CharField(max_length=120, blank=True, default="")
+	gender = models.CharField(max_length=20, blank=True, default="")
 	paypal_merchant_id = models.CharField(max_length=100, blank=True, default="")
 
 	def save(self, *args, **kwargs):

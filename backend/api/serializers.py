@@ -10,8 +10,50 @@ class RegisterSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
-        fields = ["id", "username", "email", "password", "first_name", "last_name", "role"]
+        fields = [
+            "id",
+            "email",
+            "username",
+            "phone_number",
+            "first_name",
+            "last_name",
+            "location",
+            "gender",
+            "password",
+            "role",
+        ]
         read_only_fields = ["id", "role"]
+        extra_kwargs = {
+            "email": {"required": True},
+            "username": {"required": True},
+            "phone_number": {"required": True},
+            "first_name": {"required": True},
+            "last_name": {"required": True},
+            "location": {"required": True},
+            "gender": {"required": True},
+        }
+
+    def validate(self, attrs):
+        required_fields = [
+            "email",
+            "username",
+            "phone_number",
+            "first_name",
+            "last_name",
+            "location",
+            "gender",
+            "password",
+        ]
+
+        for field_name in required_fields:
+            value = attrs.get(field_name)
+            if isinstance(value, str):
+                attrs[field_name] = value.strip()
+                value = attrs[field_name]
+            if value in [None, ""]:
+                raise serializers.ValidationError({field_name: f"{field_name} is required."})
+
+        return attrs
 
     def create(self, validated_data):
         password = validated_data.pop("password")
@@ -25,20 +67,43 @@ class RegisterSerializer(serializers.ModelSerializer):
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
-        fields = ["id", "username", "email", "first_name", "last_name", "role", "paypal_merchant_id"]
+        fields = [
+            "id",
+            "username",
+            "email",
+            "phone_number",
+            "first_name",
+            "last_name",
+            "location",
+            "gender",
+            "role",
+            "paypal_merchant_id",
+        ]
         read_only_fields = ["id", "role"]
 
 
 class UserProfileUpdateSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
-        fields = ["first_name", "last_name", "paypal_merchant_id"]
+        fields = ["first_name", "last_name", "phone_number", "location", "gender", "paypal_merchant_id"]
 
 
 class UserAdminSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
-        fields = ["id", "username", "email", "first_name", "last_name", "role", "paypal_merchant_id", "date_joined"]
+        fields = [
+            "id",
+            "username",
+            "email",
+            "phone_number",
+            "first_name",
+            "last_name",
+            "location",
+            "gender",
+            "role",
+            "paypal_merchant_id",
+            "date_joined",
+        ]
 
 
 class SellerApplicationSerializer(serializers.ModelSerializer):
