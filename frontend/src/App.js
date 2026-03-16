@@ -1,7 +1,8 @@
 import React, { useEffect } from "react";
 import { Link, Navigate, Route, Routes } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import HomePage from "./components/HomePage";
+import HomeScreen from "./components/HomeScreen";
+import DetailScreen from "./components/DetailScreen";
 import LoginPage from "./components/LoginPage";
 import RegisterPage from "./components/RegisterPage";
 import DashboardPage from "./components/DashboardPage";
@@ -40,7 +41,8 @@ export default function App() {
 
       <main className="page-wrap">
         <Routes>
-          <Route path="/" element={<HomePage />} />
+          <Route path="/" element={<HomeScreen />} />
+          <Route path="/services/:id" element={<DetailScreen />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route
